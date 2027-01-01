@@ -237,8 +237,10 @@ document.addEventListener("keydown", e => {
 // ③ 결과물 공유
 let code = store.get("classCode"), admin = "", inside = false, shown = "";
 const say = t => $("msg").textContent = t;
+let owner = store.get("owner");
+if (!owner) { owner = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join(""); store.set("owner", owner); }
 async function api(body) {
-  const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code, admin, ...body }) });
+  const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code, admin, owner, ...body }) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || "서버에 연결하지 못했습니다.");
   return j;
@@ -271,18 +273,18 @@ function card(it) {
     img.onclick = () => openDialog(el("img", { src: it.url, alt: it.filename }));
     c.append(img);
   }
-  c.append(el("b", { textContent: it.title || it.filename || "링크" }),
-    el("div", { className: "meta", textContent: `${it.name} · ${new Date(it.created_at).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}${it.filename ? " · " + it.filename : ""}` }));
+  c.append(el("b", { textContent: it.name }),
+    el("div", { className: "meta", textContent: `${it.title ? it.title + " · " : ""}${new Date(it.created_at).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}${it.filename ? " · " + it.filename : ""}` }));
   const acts = el("div", { className: "acts" });
   const open = (textContent, href) => el("a", { className: "btn", textContent, href, target: "_blank", rel: "noopener noreferrer" });
   if (it.link && /^https?:\/\//i.test(it.link)) acts.append(open("🔗 열기", it.link));
   if (it.url && ["html", "htm"].includes(ext)) { const b = el("button", { textContent: "▶ 화면 보기" }); b.onclick = () => preview(it); acts.append(b); }
   if (it.url && ["pdf", "txt", "mp4"].includes(ext)) acts.append(open("보기", it.url));
   if (it.download) acts.append(el("a", { className: "btn", textContent: "⬇️ 받기", href: it.download }));
-  if (admin) {
-    const del = el("button", { textContent: "삭제" });
+  if (it.mine || admin) {
+    const del = el("button", { textContent: "삭제하기" });
     del.onclick = async () => {
-      if (del.textContent === "삭제") { del.textContent = "한 번 더 누르면 삭제"; setTimeout(() => del.textContent = "삭제", 3000); return; }
+      if (del.textContent === "삭제하기") { del.textContent = "한 번 더 누르면 삭제"; setTimeout(() => del.textContent = "삭제하기", 3000); return; }
       try { await api({ action: "delete", id: it.id }); await load(true); } catch (e) { say(e.message); }
     };
     acts.append(del);
@@ -327,7 +329,7 @@ $("adminOk").onclick = async () => {
   try {
     const { admin: ok } = await api({ action: "verify" });
     if (!ok) { admin = ""; return say("강사 코드가 맞지 않습니다."); }
-    $("adminBox").hidden = true; say("강사 모드입니다. 삭제 버튼이 보입니다."); load(true);
+    $("adminBox").hidden = true; say("강사 모드입니다. 모든 결과물에 삭제하기 버튼이 보입니다."); load(true);
   } catch { admin = ""; say("강사 코드가 맞지 않습니다."); }
 };
 $("name").value = store.get("name"); $("code").value = code;
