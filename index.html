@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>생성형 AI로 일 잘하는 사업단 · 강의 웹</title>
+<style>
+:root{--navy:#14284b;--accent:#e8720c;--bg:#f4f5f8;--card:#fff;--text:#1c2330;--sub:#596273;--line:#dde1e9}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:"Pretendard","Malgun Gothic",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:18px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header b{margin-right:auto;font-size:17px}
+button,.btn{font:inherit;font-size:16px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;min-height:44px;padding:6px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.tab{background:transparent;color:#fff;border-color:#ffffff55}
+.tab.on{background:var(--accent);border-color:var(--accent);font-weight:700}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+aside{display:none}
+@media(min-width:1200px){
+  aside{display:block;position:fixed;left:12px;top:76px;bottom:12px;width:270px;overflow:auto;font-size:15px}
+  #lecture .wrap{margin-left:max(294px,calc(50% - 450px))}
+}
+aside summary{cursor:pointer;font-weight:700;padding:6px 0}
+aside a{display:block;color:var(--sub);text-decoration:none;padding:2px 8px;border-radius:6px}
+aside a.on{background:var(--navy);color:#fff}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.jump a{font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 12px;color:var(--navy);text-decoration:none}
+h2{color:var(--navy);border-bottom:3px solid var(--accent);padding-bottom:4px;margin-top:36px}
+article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:18px 0;scroll-margin-top:130px}
+article>img{display:block;width:100%;height:auto;aspect-ratio:16/9;border:1px solid var(--line);border-radius:8px;cursor:zoom-in}
+h3{margin:10px 0 2px;font-size:19px}
+h3 small{color:var(--accent);margin-right:8px}
+article p{margin:4px 0 8px;color:var(--sub)}
+.files,.links{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.files .btn{border-color:#2c7a4b;color:#1d6038;background:#eef8f1}
+.prompt{border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;margin:10px 0;padding:10px;background:#fbfbfd}
+.prompt .head{font-weight:700;margin-bottom:6px}
+.prompt pre{margin:0 0 8px;white-space:pre-wrap;font:16px/1.6 "Malgun Gothic",monospace;max-height:280px;overflow:auto}
+.prompt button{width:100%;justify-content:center;min-height:52px}
+.tip{font-size:16px;white-space:pre-line;color:var(--sub)}
+.share{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.qr svg{width:140px;height:140px;display:block}
+/* 슬라이드 보기 */
+#viewer{background:#0d1117;color:#fff;display:flex;flex-direction:column;height:calc(100vh - 62px)}
+#viewer:fullscreen{height:100vh}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#stage img{max-width:100%;max-height:100%}
+#bar{display:flex;gap:10px;justify-content:center;align-items:center;padding:8px;flex-wrap:wrap}
+#num{width:80px;font:inherit;text-align:center;border-radius:8px;border:0;min-height:40px}
+/* 결과물 공유 */
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.box label{display:block;font-weight:700;margin:10px 0 4px}
+.box input[type=text],.box input[type=url],.box input[type=password],.box input[type=file]{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.item img{width:100%;height:170px;object-fit:contain;background:#eef0f4;border-radius:8px;cursor:zoom-in}
+.item .meta{font-size:14px;color:var(--sub)}
+.item .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+#msg{min-height:1.6em;font-weight:700;color:var(--accent)}
+dialog{border:0;border-radius:12px;padding:8px;width:min(1200px,96vw);height:92vh}
+dialog::backdrop{background:#000b}
+dialog .body{height:calc(100% - 52px);display:flex;align-items:center;justify-content:center}
+dialog img{max-width:100%;max-height:100%}
+dialog iframe{width:100%;height:100%;border:1px solid var(--line)}
+@media(max-width:700px){header b{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <b>생성형 AI로 일 잘하는 사업단</b>
+  <button class="tab" data-tab="lecture">① 강의</button>
+  <button class="tab" data-tab="slides">② 슬라이드</button>
+  <button class="tab" data-tab="share">③ 결과물 공유</button>
+</header>
+
+<section id="lecture">
+  <aside id="toc"></aside>
+  <div class="wrap">
+    <div class="box share"><div class="qr"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" width="132" height="132" role="img" aria-label="이 페이지로 연결되는 QR코드" shape-rendering="crispEdges"><rect width="37" height="37" fill="#fff"/><path d="M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM12 2h1v1h-1zM15 2h1v1h-1zM18 2h1v1h-1zM19 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM31 2h1v1h-1zM32 2h1v1h-1zM33 2h1v1h-1zM34 2h1v1h-1zM2 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM23 3h1v1h-1zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM15 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM20 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM21 5h1v1h-1zM22 5h1v1h-1zM26 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM31 5h1v1h-1zM32 5h1v1h-1zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM17 6h1v1h-1zM20 6h1v1h-1zM23 6h1v1h-1zM25 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM22 7h1v1h-1zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM31 8h1v1h-1zM32 8h1v1h-1zM33 8h1v1h-1zM34 8h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM20 9h1v1h-1zM23 9h1v1h-1zM26 9h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM19 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM29 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM2 11h1v1h-1zM4 11h1v1h-1zM6 11h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM13 11h1v1h-1zM14 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM25 11h1v1h-1zM28 11h1v1h-1zM29 11h1v1h-1zM31 11h1v1h-1zM32 11h1v1h-1zM33 11h1v1h-1zM34 11h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1zM17 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM22 12h1v1h-1zM24 12h1v1h-1zM26 12h1v1h-1zM30 12h1v1h-1zM32 12h1v1h-1zM33 12h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM16 13h1v1h-1zM18 13h1v1h-1zM21 13h1v1h-1zM22 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM33 13h1v1h-1zM34 13h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM20 14h1v1h-1zM23 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM29 14h1v1h-1zM30 14h1v1h-1zM31 14h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM22 15h1v1h-1zM25 15h1v1h-1zM28 15h1v1h-1zM31 15h1v1h-1zM32 15h1v1h-1zM33 15h1v1h-1zM34 15h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM16 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM29 16h1v1h-1zM30 16h1v1h-1zM31 16h1v1h-1zM32 16h1v1h-1zM33 16h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM6 17h1v1h-1zM10 17h1v1h-1zM14 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM27 17h1v1h-1zM28 17h1v1h-1zM30 17h1v1h-1zM31 17h1v1h-1zM32 17h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM15 18h1v1h-1zM19 18h1v1h-1zM21 18h1v1h-1zM25 18h1v1h-1zM27 18h1v1h-1zM29 18h1v1h-1zM30 18h1v1h-1zM34 18h1v1h-1zM5 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM29 19h1v1h-1zM31 19h1v1h-1zM32 19h1v1h-1zM33 19h1v1h-1zM34 19h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM14 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM24 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM30 20h1v1h-1zM32 20h1v1h-1zM33 20h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM5 21h1v1h-1zM6 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM17 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM25 21h1v1h-1zM29 21h1v1h-1zM30 21h1v1h-1zM31 21h1v1h-1zM32 21h1v1h-1zM33 21h1v1h-1zM34 21h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM11 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM18 22h1v1h-1zM21 22h1v1h-1zM22 22h1v1h-1zM23 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM27 22h1v1h-1zM29 22h1v1h-1zM30 22h1v1h-1zM31 22h1v1h-1zM33 22h1v1h-1zM34 22h1v1h-1zM2 23h1v1h-1zM3 23h1v1h-1zM7 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM20 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM28 23h1v1h-1zM31 23h1v1h-1zM34 23h1v1h-1zM2 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM17 24h1v1h-1zM18 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM33 24h1v1h-1zM2 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM17 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM28 25h1v1h-1zM29 25h1v1h-1zM32 25h1v1h-1zM34 25h1v1h-1zM2 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM17 26h1v1h-1zM19 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM30 26h1v1h-1zM33 26h1v1h-1zM34 26h1v1h-1zM10 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM18 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM26 27h1v1h-1zM30 27h1v1h-1zM32 27h1v1h-1zM34 27h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM8 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM15 28h1v1h-1zM17 28h1v1h-1zM20 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM28 28h1v1h-1zM30 28h1v1h-1zM32 28h1v1h-1zM33 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM11 29h1v1h-1zM12 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM18 29h1v1h-1zM23 29h1v1h-1zM24 29h1v1h-1zM25 29h1v1h-1zM26 29h1v1h-1zM30 29h1v1h-1zM31 29h1v1h-1zM32 29h1v1h-1zM2 30h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM11 30h1v1h-1zM13 30h1v1h-1zM15 30h1v1h-1zM20 30h1v1h-1zM21 30h1v1h-1zM23 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM28 30h1v1h-1zM29 30h1v1h-1zM30 30h1v1h-1zM31 30h1v1h-1zM34 30h1v1h-1zM2 31h1v1h-1zM4 31h1v1h-1zM5 31h1v1h-1zM6 31h1v1h-1zM8 31h1v1h-1zM10 31h1v1h-1zM11 31h1v1h-1zM12 31h1v1h-1zM15 31h1v1h-1zM17 31h1v1h-1zM18 31h1v1h-1zM22 31h1v1h-1zM23 31h1v1h-1zM24 31h1v1h-1zM25 31h1v1h-1zM27 31h1v1h-1zM30 31h1v1h-1zM31 31h1v1h-1zM34 31h1v1h-1zM2 32h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM8 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM13 32h1v1h-1zM19 32h1v1h-1zM20 32h1v1h-1zM21 32h1v1h-1zM23 32h1v1h-1zM25 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM31 32h1v1h-1zM32 32h1v1h-1zM2 33h1v1h-1zM8 33h1v1h-1zM11 33h1v1h-1zM12 33h1v1h-1zM15 33h1v1h-1zM16 33h1v1h-1zM18 33h1v1h-1zM20 33h1v1h-1zM21 33h1v1h-1zM22 33h1v1h-1zM23 33h1v1h-1zM24 33h1v1h-1zM25 33h1v1h-1zM27 33h1v1h-1zM28 33h1v1h-1zM30 33h1v1h-1zM31 33h1v1h-1zM32 33h1v1h-1zM2 34h1v1h-1zM3 34h1v1h-1zM4 34h1v1h-1zM5 34h1v1h-1zM6 34h1v1h-1zM7 34h1v1h-1zM8 34h1v1h-1zM10 34h1v1h-1zM12 34h1v1h-1zM13 34h1v1h-1zM14 34h1v1h-1zM15 34h1v1h-1zM16 34h1v1h-1zM19 34h1v1h-1zM20 34h1v1h-1zM21 34h1v1h-1zM24 34h1v1h-1zM25 34h1v1h-1zM26 34h1v1h-1zM27 34h1v1h-1zM28 34h1v1h-1zM29 34h1v1h-1zM33 34h1v1h-1z" fill="#000"/></svg></div><div><b>휴대폰으로 접속</b><br><a href="https://soopark-ai.github.io/chosun-anchor-ai/">https://soopark-ai.github.io/chosun-anchor-ai/</a></div></div>
+    <div class="tools">
+      <a class="btn" href="https://chatgpt.com" target="_blank" rel="noopener">💬 ChatGPT</a>
+      <a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">✨ Gemini</a>
+      <a class="btn" href="https://claude.ai" target="_blank" rel="noopener">🟠 Claude</a>
+      <a class="btn" href="https://www.canva.com" target="_blank" rel="noopener">🎨 Canva</a>
+      <a class="btn" href="https://notebooklm.google.com" target="_blank" rel="noopener">📓 제미나이 노트북</a>
+      <a class="btn" href="files/실습파일_전체.zip" download>📦 실습파일 전체 받기</a>
+    </div>
+    <nav class="jump" id="jump"></nav>
+    <div id="cards"></div>
+  </div>
+</section>
+
+<section id="slides" hidden>
+  <div id="viewer">
+    <div id="stage" title="누르면 다음 장"><img id="big" alt=""></div>
+    <div id="bar">
+      <button id="prev">◀ 이전</button>
+      <span><input id="num" type="number" min="1" aria-label="슬라이드 번호"> / <span id="total"></span></span>
+      <button id="next">다음 ▶</button>
+      <button id="full">⛶ 전체화면</button>
+      <button id="toNote">📋 이 장의 프롬프트·파일</button>
+    </div>
+  </div>
+</section>
+
+<section id="share" hidden>
+  <div class="wrap">
+    <div class="box" id="gate">
+      <label for="code">수업 코드 (강사가 알려 드립니다)</label>
+      <input id="code" type="text" inputmode="numeric" autocomplete="off">
+      <p><button class="primary" id="enter">들어가기</button></p>
+      <div id="gateMsg" role="alert"></div>
+    </div>
+    <div id="room" hidden>
+      <form class="box" id="form">
+        <b>📤 내 결과물 올리기</b>
+        <label for="name">이름 또는 별명</label>
+        <input id="name" type="text" maxlength="20" required>
+        <label for="title">한 줄 제목</label>
+        <input id="title" type="text" maxlength="60" placeholder="예: 모집 포스터">
+        <label for="file">파일 (20MB까지 · 이미지, PDF, 문서, HTML)</label>
+        <input id="file" type="file">
+        <label for="link">또는 링크 주소 (설문지, 아티팩트 등)</label>
+        <input id="link" type="url" placeholder="https://">
+        <p class="tip">이 수업에 들어온 모두가 볼 수 있습니다. 실명 명단, 연락처, 내부 자료는 올리지 마세요.</p>
+        <button class="primary" type="submit" id="send">파일 올리기</button>
+      </form>
+      <div id="msg" role="status"></div>
+      <p><button id="refresh">🔄 새로고침</button> <button id="adminBtn">강사 모드</button></p>
+      <div class="box" id="adminBox" hidden>
+        <label for="admin">강사 코드</label>
+        <input id="admin" type="password" autocomplete="off">
+        <p><button id="adminOk">확인</button></p>
+      </div>
+      <div id="gallery"></div>
+    </div>
+  </div>
+</section>
+
+<dialog id="dlg">
+  <button id="close">✕ 닫기</button>
+  <div class="body" id="dlgBody"></div>
+</dialog>
+
+<script>
+const API = "https://plfrpcfybigjukxwjhdk.supabase.co/functions/v1/share";
+const DATA = [{"n": 1, "part": "시작하며 · 보안", "title": "표지", "desc": "오늘 교육의 주제를 소개합니다. 홍보·기획·보고에서 업무 자동화까지 다룹니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 2, "part": "시작하며 · 보안", "title": "강사 소개", "desc": "강사의 경력, 자격, 출강 이력입니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 3, "part": "시작하며 · 보안", "title": "최근 동향", "desc": "AI를 둘러싼 최근 흐름을 짚으며 강의를 엽니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 4, "part": "시작하며 · 보안", "title": "왜 보안이 가장 먼저인가", "desc": "AI에 입력한 정보는 되돌리기 어렵습니다. 개인·조직·신뢰의 피해를 살펴봅니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 5, "part": "시작하며 · 보안", "title": "정보가 새는 5가지 길", "desc": "입력, 파일 첨부, 공유 링크, 계정, 가짜 서비스를 점검합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 6, "part": "시작하며 · 보안", "title": "정보의 주인은 ‘나’", "desc": "개인정보 보호법 제4조가 정한 정보주체의 권리를 설명합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 7, "part": "시작하며 · 보안", "title": "내 정보를 지키는 실천", "desc": "입력 전, 계정 관리, 사용 후의 세 단계로 실천합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 8, "part": "시작하며 · 보안", "title": "유출이 의심될 때", "desc": "차단 → 보고 → 기록 → 신고 → 분쟁 조정 순서로 움직입니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 9, "part": "오늘의 안내", "title": "생성형 AI로 완성하는 사업단 업무", "desc": "묻고 끝나는 AI에서, 쌓아 두고 다시 쓰는 AI로 넘어갑니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 10, "part": "오늘의 안내", "title": "오늘 강의의 목표", "desc": "쓰는 법, 만드는 법, 남기는 법 세 가지를 익힙니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 11, "part": "오늘의 안내", "title": "오늘의 실습 지도", "desc": "PART 1~6에서 무엇을 어떤 도구로 만드는지 확인합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 12, "part": "오늘의 안내", "title": "준비물 체크", "desc": "계정 로그인과 실습 파일을 미리 확인합니다. 실습 파일은 여기서 한 번에 받습니다.", "files": ["실습파일_전체.zip"], "prompts": [], "tip": "", "links": []}, {"n": 13, "part": "오늘의 안내", "title": "오늘의 실습 소재", "desc": "가상의 ‘청년 로컬창업 아카데미’ 하나로 끝까지 실습합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 14, "part": "PART 1 환경 세팅과 프롬프트", "title": "PART 1 시작", "desc": "도구 사용법, 보안 설정, 프롬프트 4요소, 메타 프롬프트를 배웁니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 15, "part": "PART 1 환경 세팅과 프롬프트", "title": "오늘 만나는 도구", "desc": "도구별로 잘하는 일과 오늘의 역할을 비교합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 16, "part": "PART 1 환경 세팅과 프롬프트", "title": "ChatGPT 사용 설명", "desc": "로그인부터 새 채팅, + 버튼, 프로젝트까지의 기본 사용법입니다.", "files": [], "prompts": [], "tip": "", "links": [["ChatGPT 열기", "https://chatgpt.com"]]}, {"n": 17, "part": "PART 1 환경 세팅과 프롬프트", "title": "ChatGPT 첫 화면", "desc": "새 채팅, 프로젝트, 입력창 위치를 확인합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 18, "part": "PART 1 환경 세팅과 프롬프트", "title": "ChatGPT + 버튼 메뉴", "desc": "파일, 이미지, 웹 검색, 심층 리서치를 고르는 곳입니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 19, "part": "PART 1 환경 세팅과 프롬프트", "title": "ChatGPT 요금 비교", "desc": "무료와 유료의 차이입니다. 결제 전에는 공식 요금 페이지를 확인합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 20, "part": "PART 1 환경 세팅과 프롬프트", "title": "Gemini 사용 설명", "desc": "구글 계정으로 들어가 파일 첨부, 도구 메뉴, 스킬을 씁니다.", "files": [], "prompts": [], "tip": "", "links": [["Gemini 열기", "https://gemini.google.com/app"]]}, {"n": 21, "part": "PART 1 환경 세팅과 프롬프트", "title": "Gemini 첫 화면", "desc": "맞춤설정, + 메뉴, 입력창 위치를 확인합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 22, "part": "PART 1 환경 세팅과 프롬프트", "title": "Gemini 모드 선택", "desc": "무료 계정은 ‘자동 모드’를 그대로 사용합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 23, "part": "PART 1 환경 세팅과 프롬프트", "title": "Gemini 요금 비교", "desc": "무료와 유료의 차이를 확인합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 24, "part": "PART 1 환경 세팅과 프롬프트", "title": "Gemini 설정 1", "desc": "설정 메뉴에서 메모리와 활동 기록 두 곳을 찾습니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 25, "part": "PART 1 환경 세팅과 프롬프트", "title": "Gemini 설정 2", "desc": "원하지 않으면 메모리를 끕니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 26, "part": "PART 1 환경 세팅과 프롬프트", "title": "Gemini 설정 3", "desc": "Gemini 기록을 ‘사용 중지’로 바꿉니다. 일부 기능이 제한될 수 있습니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 27, "part": "PART 1 환경 세팅과 프롬프트", "title": "Claude 사용 설명", "desc": "긴 문서 첨삭, 프로젝트, 아티팩트를 소개합니다.", "files": [], "prompts": [], "tip": "", "links": [["Claude 열기", "https://claude.ai"]]}, {"n": 28, "part": "PART 1 환경 세팅과 프롬프트", "title": "Claude 검색하기", "desc": "구글에서 ‘클로드’를 검색하거나 claude.ai를 입력합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 29, "part": "PART 1 환경 세팅과 프롬프트", "title": "Claude 앱 내려받기", "desc": "설치 없이 웹에서도 쓸 수 있습니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 30, "part": "PART 1 환경 세팅과 프롬프트", "title": "Claude 실행하기", "desc": "앱을 실행하고 ‘시작하기’를 누릅니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 31, "part": "PART 1 환경 세팅과 프롬프트", "title": "Claude 로그인", "desc": "Google 계정 또는 이메일로 로그인합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 32, "part": "PART 1 환경 세팅과 프롬프트", "title": "Claude 첫 화면", "desc": "새 대화, 프로젝트, 입력창 위치를 확인합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 33, "part": "PART 1 환경 세팅과 프롬프트", "title": "Claude + 버튼 메뉴", "desc": "파일 올리기와 웹 검색·메모리 설정을 합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 34, "part": "PART 1 환경 세팅과 프롬프트", "title": "Claude 요금 비교", "desc": "무료와 유료의 차이를 확인합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 35, "part": "PART 1 환경 세팅과 프롬프트", "title": "Claude 설정 1", "desc": "왼쪽 아래 내 이름에서 ‘설정’을 엽니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 36, "part": "PART 1 환경 세팅과 프롬프트", "title": "Claude 설정 2", "desc": "‘개인정보보호’에서 ‘AI 모델 개선 돕기’를 끕니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 37, "part": "PART 1 환경 세팅과 프롬프트", "title": "제미나이 노트북·Canva 사용 설명", "desc": "두 도구의 기본 순서를 미리 봅니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 38, "part": "PART 1 환경 세팅과 프롬프트", "title": "보안 설정과 입력 금지 정보", "desc": "실습 전에 각 도구의 설정을 끝내고, 실습은 가상 자료로만 합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 39, "part": "PART 1 환경 세팅과 프롬프트", "title": "프롬프트 4요소", "desc": "역할, 맥락, 지시, 출력 형식을 갖춰 요청합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 40, "part": "PART 1 환경 세팅과 프롬프트", "title": "막연한 질문 vs 구체적인 질문", "desc": "AI는 내가 적어 준 정보만큼 정확해집니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 41, "part": "PART 1 환경 세팅과 프롬프트", "title": "프롬프트 템플릿", "desc": "먼저 ‘아카데미 안내문 써 줘’를 넣어 보고, 아래 프롬프트의 결과와 비교합니다.", "files": [], "prompts": [["비교용 막연한 요청", "아카데미 안내문 써 줘"], ["4요소 좋은 예", "[역할] 너는 대학 사업단의 홍보 담당자야.\n[맥락] 지역 청년 대상 6주 과정 ‘청년 로컬창업 아카데미’를 모집해. 대상은 만 19~34세, 정원 20명, 참가비 무료.\n[지시] 모집 안내문을 작성해. 확인되지 않은 내용은 [확인 필요]로 남겨.\n[출력 형식] 제목, 3줄 소개, 모집 개요 표, 신청 방법. 500자 이내."]], "tip": "· 먼저 ‘아카데미 안내문 써 줘’를 넣고 결과 비교\n· 내 사업에 맞게 맥락만 바꿔 재사용", "links": [["ChatGPT 열기", "https://chatgpt.com"]]}, {"n": 42, "part": "PART 1 환경 세팅과 프롬프트", "title": "메타 프롬프트", "desc": "AI에게 내 프롬프트를 개선해 달라고 요청합니다.", "files": [], "prompts": [["AI에게 프롬프트를 개선시키기", "아래 한 줄 요청을 내가 매주 재사용할 표준 프롬프트로 바꿔 줘.\n역할·맥락·지시·출력 형식으로 나누고, 매번 바뀌는 값은 [ ] 빈칸으로 표시해.\n빠진 정보가 있으면 먼저 나에게 질문해.\n\n요청: “주간 업무 보고 정리해 줘”"]], "tip": "· AI의 질문에 답하면 더 정확해짐\n· 완성본은 메모장에 저장\n· PART 4의 프로젝트 지침으로 활용", "links": [["ChatGPT 열기", "https://chatgpt.com"]]}, {"n": 43, "part": "PART 1 환경 세팅과 프롬프트", "title": "메타 프롬프트 실행 화면", "desc": "AI가 되묻는 질문에 답할수록 내 업무에 맞춰집니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 44, "part": "PART 1 환경 세팅과 프롬프트", "title": "실습 1. 표준 프롬프트 만들기", "desc": "보안 설정을 마치고 반복 업무용 프롬프트를 완성합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 45, "part": "PART 2 홍보 포스터", "title": "PART 2 시작", "desc": "AI로 홍보 포스터를 만듭니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 46, "part": "PART 2 홍보 포스터", "title": "포스터 프롬프트 구조", "desc": "내용, 분위기, 디자인, 제약을 적습니다. 글자는 적을수록 깨지지 않습니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 47, "part": "PART 2 홍보 포스터", "title": "포스터 생성", "desc": "+ 버튼에서 ‘이미지 만들기’를 고른 뒤 프롬프트를 넣습니다.", "files": [], "prompts": [["ChatGPT 이미지 만들기", "대학 사업단 행사 홍보 포스터를 만들어 줘.\n행사명: 청년 로컬창업 아카데미\n일시: 2027년 3월 ○일\n대상: 만 19~34세 지역 청년\n분위기: 밝고 도전적인, 지역 골목과 청년 창업가\n색감: 남색과 주황\n비율: 세로 4:5\n글자는 행사명과 일시만 크게 넣고, 실존 인물과 기관 로고는 넣지 마."]], "tip": "· + 버튼에서 ‘이미지 만들기’ 선택\n· 무료 계정은 생성 횟수가 제한되므로 1~2장만", "links": [["ChatGPT 열기", "https://chatgpt.com"]]}, {"n": 48, "part": "PART 2 홍보 포스터", "title": "이미지 생성 선택", "desc": "+ → ‘이미지 생성’ → 보내기 순서입니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 49, "part": "PART 2 홍보 포스터", "title": "결과 예시", "desc": "행사명, 일시, 대상의 글자를 꼭 대조합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 50, "part": "PART 2 홍보 포스터", "title": "포스터 수정", "desc": "‘유지할 것’과 ‘바꿀 것’을 함께 말합니다.", "files": [], "prompts": [["대화로 다듬기", "구도는 유지하고 배경을 더 밝게 바꿔 줘.\n글자를 모두 지우고 위쪽 3분의 1은 제목을 넣을 여백으로 비워 줘."]], "tip": "· ‘유지할 것’과 ‘바꿀 것’을 함께 말하기\n· 한글이 깨지면 글자를 지우고 Canva에서 넣기", "links": []}, {"n": 51, "part": "PART 2 홍보 포스터", "title": "Canva에서 마무리", "desc": "정확한 한글과 로고는 편집기에서 넣습니다.", "files": [], "prompts": [], "tip": "", "links": [["Canva 열기", "https://www.canva.com"]]}, {"n": 52, "part": "PART 2 홍보 포스터", "title": "Canva 접속", "desc": "canva를 검색해 로그인합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 53, "part": "PART 2 홍보 포스터", "title": "Canva 첫 화면", "desc": "‘만들기’에서 디자인 종류를 고릅니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 54, "part": "PART 2 홍보 포스터", "title": "Canva 디자인 만들기", "desc": "인스타그램 게시물(4:5) 비율을 사용합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 55, "part": "PART 2 홍보 포스터", "title": "Canva 이미지 업로드", "desc": "생성한 포스터를 올려 새 디자인으로 엽니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 56, "part": "PART 2 홍보 포스터", "title": "왜 Canva로 넣을까", "desc": "글자와 로고는 직접 넣어야 모양이 변하지 않습니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 57, "part": "PART 2 홍보 포스터", "title": "Magic Layers와 글자·로고", "desc": "층을 분리해 글자를 고치고 로고를 넣은 뒤 PNG로 저장합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 58, "part": "PART 2 홍보 포스터", "title": "로고 확인 후 저장", "desc": "공유 → PNG → 다운로드 순서입니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 59, "part": "PART 2 홍보 포스터", "title": "채널별 변환", "desc": "같은 채팅에서 카드뉴스, 문자, SNS 문안을 만듭니다.", "files": [], "prompts": [["카드뉴스·문자·SNS", "위 행사 내용으로 다음을 만들어 줘.\n① 인스타그램 카드뉴스 5장 문안 (장별 제목, 본문 2줄)\n② 문자 안내 1건 (90자 이내)\n③ SNS 게시글과 해시태그 5개\n없는 정보는 지어내지 말고 [확인 필요]로 표시해."]], "tip": "· 포스터를 만든 같은 채팅에서 요청\n· 카드뉴스 문안은 Canva에 붙여 넣기", "links": [["ChatGPT 열기", "https://chatgpt.com"]]}, {"n": 60, "part": "PART 2 홍보 포스터", "title": "실습 2. 포스터와 홍보 문구", "desc": "생성, 수정, 글자 넣기, 채널별 문안까지 해 봅니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 61, "part": "PART 2 홍보 포스터", "title": "홍보물 스스로 점검", "desc": "오탈자, 날짜, 로고, 초상권, AI 표시, 가독성을 확인합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 62, "part": "PART 3 사업계획서", "title": "PART 3 시작", "desc": "공고문 분석부터 사업계획서까지 만듭니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 63, "part": "PART 3 사업계획서", "title": "내부용 vs 외부 공모용", "desc": "내부용은 실행 가능성, 공모용은 배점에 맞춰 씁니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 64, "part": "PART 3 사업계획서", "title": "실습용 가상 공고문", "desc": "파일을 내려받아 내용을 복사하거나 채팅창에 첨부합니다.", "files": ["실습자료_가상공고문_앵커사업단.docx"], "prompts": [], "tip": "", "links": []}, {"n": 65, "part": "PART 3 사업계획서", "title": "공고문 분석", "desc": "프롬프트 끝의 [공고문 붙여넣기] 자리에 공고문을 넣습니다. 68쪽·70쪽까지 같은 채팅에서 이어 갑니다.", "files": ["실습자료_가상공고문_앵커사업단.docx"], "prompts": [["요건·배점 표 만들기", "아래 공고문을 읽고 ① 지원 자격 ② 필수 요건 ③ 평가 항목과 배점 ④ 제출 서류 ⑤ 마감일을 표로 정리해.\n각 항목에 공고문의 근거 문장을 함께 적고, 공고문에 없는 것은 ‘없음’이라고 써.\n\n[공고문 붙여넣기]"]], "tip": "· 실제 공고는 파일을 첨부해도 됨\n· 이 채팅창에서 65쪽까지 이어서 실습", "links": [["ChatGPT 열기", "https://chatgpt.com"]]}, {"n": 66, "part": "PART 3 사업계획서", "title": "공고문 분석 실행 화면", "desc": "AI가 적은 근거 문장을 원문과 대조합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 67, "part": "PART 3 사업계획서", "title": "근거 자료 조사", "desc": "웹 검색으로 동향과 사례를 찾고 출처 링크를 눌러 확인합니다.", "files": [], "prompts": [["웹 검색·심층리서치", "웹 검색을 사용해 지역 청년 창업·정착 지원 정책 동향과 타 대학 사례를 조사해 줘.\n1) 핵심 동향 3가지\n2) 사례 3건 (기관, 내용, 연도)\n3) 항목마다 출처 링크\n확인되지 않은 수치는 쓰지 마."]], "tip": "· 공고문을 분석한 같은 채팅창에서 실습\n· 링크를 눌러 원문 확인\n· 심층리서치는 횟수 제한이 있어 필요할 때만 사용", "links": []}, {"n": 68, "part": "PART 3 사업계획서", "title": "내부용 사업계획서", "desc": "[ ] 빈칸을 채운 뒤 실행합니다.", "files": [], "prompts": [["결재용 초안", "너는 대학 앵커사업단의 기획 담당자야. 내부 결재용 ‘청년 로컬창업 아카데미’ 추진계획서를 써 줘.\n대상·인원: [ ] / 기간: [ ] / 총예산: [ ] / 협력기관: [ ]\n목차: 추진 배경, 목표, 세부 추진계획, 일정표, 예산표, 기대효과\n개조식으로 A4 2쪽 분량. 통계와 정책명은 내가 제공한 것만 쓰고, 나머지는 [근거 필요]로 표시해."]], "tip": "· 공고문을 분석한 같은 채팅창에서 실습\n· [ ] 빈칸을 채운 뒤 실행\n· ‘예산표만 다시’처럼 부분 수정", "links": []}, {"n": 69, "part": "PART 3 사업계획서", "title": "내부용 결과 화면", "desc": "[근거 필요] 항목은 사람이 직접 확인합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 70, "part": "PART 3 사업계획서", "title": "외부 공모용 계획서", "desc": "배점이 높은 항목에 분량을 더 배정합니다.", "files": [], "prompts": [["배점에 맞춘 목차", "앞의 공고 분석표를 기준으로 외부 공모 제안서 목차를 만들어 줘.\n배점이 높은 항목에 분량을 더 배정하고, 항목마다 차별성 1문장, 기대효과 1문장, 측정 가능한 성과지표(기준값·목표값·측정 방법)를 제안해."]], "tip": "· 공고문을 분석한 같은 채팅창에서 실습\n· 배점 30점 항목을 가장 자세히\n· 성과지표는 실제 측정 가능한 것만 남기기", "links": []}, {"n": 71, "part": "PART 3 사업계획서", "title": "실습 3. 계획서 초안", "desc": "공고 분석, 내부용, 공모용 목차를 만들고 한 문장을 직접 고칩니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 72, "part": "PART 3 사업계획서", "title": "사업계획서 스스로 점검", "desc": "자격, 배점, 수치, 예산, 성과지표를 확인합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 73, "part": "PART 4 프로젝트와 Gems", "title": "PART 4 시작", "desc": "ChatGPT 프로젝트를 만들고, 같은 과정을 Gemini 스킬로 반복합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 74, "part": "PART 4 프로젝트와 Gems", "title": "오늘의 흐름", "desc": "프로젝트 → 분석 → 보고서 → 회의록 → Gems 순서입니다. 엑셀 하나로 끝까지 갑니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 75, "part": "PART 4 프로젝트와 Gems", "title": "ChatGPT 프로젝트란", "desc": "지침, 파일, 대화를 한곳에 모으는 작업 공간입니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 76, "part": "PART 4 프로젝트와 Gems", "title": "프로젝트 만들기", "desc": "‘새 프로젝트’를 만들고 지침과 만족도 엑셀을 넣습니다.", "files": ["실습자료_만족도조사_가상데이터_앵커사업단.xlsx"], "prompts": [], "tip": "", "links": [["ChatGPT 열기", "https://chatgpt.com"]]}, {"n": 77, "part": "PART 4 프로젝트와 Gems", "title": "프로젝트 이름 입력", "desc": "이름은 ‘청년 로컬창업 아카데미’로 합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 78, "part": "PART 4 프로젝트와 Gems", "title": "프로젝트 지침", "desc": "아래 지침을 복사해 프로젝트 설정에 붙여 넣습니다.", "files": [], "prompts": [["지침", "너는 앵커사업단 ‘청년 로컬창업 아카데미’ 업무 비서야.\n· 올린 파일을 우선 근거로 사용해.\n· 보고서는 개요, 추진 실적, 만족도 분석, 개선 과제, 향후 계획 순서의 개조식으로 써.\n· 회의록은 일시, 장소, 참석, 안건, 논의 내용, 결정 사항, 후속 조치 표로 써.\n· 주어지지 않은 내용은 만들지 말고 [확인 필요]로 표시해.\n· 개인정보가 보이면 먼저 알려 줘."]], "tip": "· 분석·보고서·회의록 규칙을 한 번에 저장\n· 쓰면서 아쉬운 점을 지침에 추가", "links": []}, {"n": 79, "part": "PART 4 프로젝트와 Gems", "title": "지침 붙여넣기 화면", "desc": "지침 입력, 소스 추가, 저장 순서입니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 80, "part": "PART 4 프로젝트와 Gems", "title": "엑셀 파일 올리기", "desc": "만족도 조사 엑셀을 프로젝트에 올립니다.", "files": ["실습자료_만족도조사_가상데이터_앵커사업단.xlsx"], "prompts": [], "tip": "", "links": []}, {"n": 81, "part": "PART 4 프로젝트와 Gems", "title": "1단계 데이터 분석", "desc": "표와 막대그래프를 만들고 원본 엑셀과 대조합니다.", "files": ["실습자료_만족도조사_가상데이터_앵커사업단.xlsx"], "prompts": [["만족도 엑셀", "프로젝트에 올린 엑셀은 가상의 만족도 조사 결과야.\n① 응답 수 ② 문항별 평균 ③ 회차별 비교 ④ 개선 의견 유형별 건수를 표로 정리하고, 문항별 평균 막대그래프를 그려 줘.\n계산 방법을 함께 설명하고, 파일에 없는 해석은 ‘추정’이라고 표시해."]], "tip": "· 차트 글자가 깨지면 ‘표로만 보여 줘’\n· 원본 엑셀과 반드시 대조", "links": []}, {"n": 82, "part": "PART 4 프로젝트와 Gems", "title": "분석 요청 화면", "desc": "파일이 붙었는지 확인하고 보냅니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 83, "part": "PART 4 프로젝트와 Gems", "title": "분석 결과 화면", "desc": "다음 장의 실제 값과 비교합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 84, "part": "PART 4 프로젝트와 Gems", "title": "분석 결과 점검표", "desc": "실습 파일의 정답 값입니다. AI 결과와 숫자를 대조합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 85, "part": "PART 4 프로젝트와 Gems", "title": "2단계 결과보고서", "desc": "분석 결과로 보고서를 쓰고 5줄 요약을 붙입니다.", "files": [], "prompts": [["분석 → 보고서", "위 분석으로 ‘청년 로컬창업 아카데미’ 결과보고서를 작성해.\n마지막에 단장 보고용 5줄 요약을 붙여 줘."]], "tip": "· 순서와 문체는 프로젝트 지침이 적용됨\n· ‘요약만 더 짧게’로 다듬기", "links": []}, {"n": 86, "part": "PART 4 프로젝트와 Gems", "title": "3단계 회의록", "desc": "메모를 표 형식의 회의록으로 바꿉니다.", "files": [], "prompts": [["메모 → 회의록", "아래 메모를 회의록으로 정리해. 안건에는 위 결과보고서의 개선 과제를 연결해 줘.\n\n1/12 회의실, 팀장 외 3명. 만족도 결과 공유. 실습 시간 부족 의견 많음, 다음 기수는 실습 늘리자 / 저녁반은 검토 / 장소 안내 문자 보내기 / A담당 개선안 1/20까지, B담당 안내문 1/25까지 / 다음 회의 1/19"]], "tip": "· 메모에 없는 내용은 [확인 필요]\n· 담당자·기한이 표에 들어갔는지 확인", "links": []}, {"n": 87, "part": "PART 4 프로젝트와 Gems", "title": "실습 4. 프로젝트에서 끝까지", "desc": "지침, 분석, 보고서, 회의록까지 해 봅니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 88, "part": "PART 4 프로젝트와 Gems", "title": "Gemini 스킬 만들기", "desc": "Gems가 ‘스킬’로 바뀌었습니다. 만드는 순서를 확인합니다.", "files": [], "prompts": [], "tip": "", "links": [["Gemini 열기", "https://gemini.google.com/app"]]}, {"n": 89, "part": "PART 4 프로젝트와 Gems", "title": "스킬 화면", "desc": "맞춤설정 → 스킬 탭 → 만들기입니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 90, "part": "PART 4 프로젝트와 Gems", "title": "만드는 방법 선택", "desc": "‘수동으로 만들기’를 고릅니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 91, "part": "PART 4 프로젝트와 Gems", "title": "이름·설명·요청 사항", "desc": "칸마다 아래 버튼으로 따로 복사해 붙여 넣습니다.", "files": [], "prompts": [["이름", "아카데미-업무-비서"], ["설명", "청년 로컬창업 아카데미의 만족도 분석, 결과보고서, 회의록을 정해진 양식으로 작성하는 비서"], ["요청 사항", "너는 앵커사업단 ‘청년 로컬창업 아카데미’ 업무 비서야.\n· 올린 파일을 우선 근거로 사용해.\n· 만족도 분석은 응답 수, 문항별·회차별 평균, 개선 의견 건수를 표로 정리해.\n· 보고서는 개요, 추진 실적, 만족도 분석, 개선 과제, 향후 계획 순서의 개조식으로 써.\n· 회의록은 일시, 장소, 참석, 안건, 논의 내용, 결정 사항, 후속 조치 표로 써.\n· 주어지지 않은 내용은 만들지 말고 [확인 필요]로 표시해.\n· 개인정보가 보이면 먼저 알려 줘."]], "tip": "· 대괄호 제목은 빼고 내용만 복사\n· 이름·설명·요청 사항 칸에 각각 붙여넣기\n· 파일은 ‘파일 추가’ 또는 대화에 첨부", "links": []}, {"n": 92, "part": "PART 4 프로젝트와 Gems", "title": "내용 입력 화면", "desc": "이름에는 띄어쓰기 대신 - 를 씁니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 93, "part": "PART 4 프로젝트와 Gems", "title": "지금 사용", "desc": "목록에서 ‘…’ → ‘지금 사용’을 누릅니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 94, "part": "PART 4 프로젝트와 Gems", "title": "스킬에서 같은 과정 실행", "desc": "만족도 엑셀을 첨부하고 한 단계씩 나눠 보내면 더 정확합니다.", "files": ["실습자료_만족도조사_가상데이터_앵커사업단.xlsx"], "prompts": [["분석 → 보고서 → 회의록", "1) 만족도 엑셀을 분석해 문항별·회차별 평균을 표로 보여 줘.\n2) 그 결과로 결과보고서를 작성해.\n3) 아래 메모를 회의록으로 정리해.\n\n[회의 메모 붙여넣기]"], ["회의 메모 ([회의 메모 붙여넣기] 자리에)", "1/12 회의실, 팀장 외 3명. 만족도 결과 공유. 실습 시간 부족 의견 많음, 다음 기수는 실습 늘리자 / 저녁반은 검토 / 장소 안내 문자 보내기 / A담당 개선안 1/20까지, B담당 안내문 1/25까지 / 다음 회의 1/19"]], "tip": "· 한 단계씩 나눠 보내면 더 정확\n· ChatGPT 결과와 숫자가 같은지 확인", "links": []}, {"n": 95, "part": "PART 4 프로젝트와 Gems", "title": "파일 첨부 후 요청", "desc": "ChatGPT 결과와 숫자가 같은지 확인합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 96, "part": "PART 4 프로젝트와 Gems", "title": "프로젝트 vs 스킬", "desc": "여러 단계 업무는 프로젝트, 같은 양식의 반복 업무는 스킬이 어울립니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 97, "part": "PART 4 프로젝트와 Gems", "title": "보고서·회의록 스스로 점검", "desc": "응답 수, 평균, 해석, 누락, 개인정보를 확인합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 98, "part": "PART 5 바이브 코딩", "title": "PART 5 시작", "desc": "말로 설명해 코드를 만드는 바이브 코딩을 해 봅니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 99, "part": "PART 5 바이브 코딩", "title": "바이브 코딩과 AI 에이전트", "desc": "무엇을, 누가, 어떻게 쓸지 분명히 말하는 것이 중요합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 100, "part": "PART 5 바이브 코딩", "title": "Apps Script 사용 설명", "desc": "구글 설문지와 시트를 자동으로 만드는 순서입니다.", "files": [], "prompts": [], "tip": "", "links": [["Google 드라이브 열기", "https://drive.google.com"]]}, {"n": 101, "part": "PART 5 바이브 코딩", "title": "Apps Script 새로 만들기", "desc": "드라이브 ‘새로 만들기’ → ‘더보기’에서 시작합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 102, "part": "PART 5 바이브 코딩", "title": "만들기 확인", "desc": "‘스크립트 만들기’를 누릅니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 103, "part": "PART 5 바이브 코딩", "title": "설문지 자동 생성", "desc": "ChatGPT에 코드를 요청합니다. 안 되면 다음 장의 예비 코드를 씁니다.", "files": [], "prompts": [["ChatGPT → Apps Script", "구글 앱스 스크립트로 ‘청년 로컬창업 아카데미 만족도 조사’ 구글 설문지를 만드는 코드를 써 줘.\n문항: 전반 만족도, 교육 내용, 강사, 운영(각 5점 척도), 개선 의견(서술형).\n이름·연락처는 받지 마. 응답이 저장될 스프레드시트도 만들어 연결하고, 주소를 실행 로그에 출력해. 실행 방법을 초보자용으로 설명해."]], "tip": "· 코드 블록의 복사 버튼 사용\n· 안 되면 다음 장의 예비 코드", "links": [["ChatGPT 열기", "https://chatgpt.com"]]}, {"n": 104, "part": "PART 5 바이브 코딩", "title": "예비 코드", "desc": "전체를 복사해 Apps Script에 붙여 넣고 makeSurvey를 실행합니다.", "files": [], "prompts": [["복사해서 실행", "function makeSurvey() {\n  var form = FormApp.create('청년 로컬창업 아카데미 만족도 조사(실습)');\n  ['전반 만족도', '교육 내용', '강사', '운영'].forEach(function (q) {\n    form.addScaleItem().setTitle(q).setBounds(1, 5).setRequired(true);\n  });\n  form.addParagraphTextItem().setTitle('개선 의견');\n  var sheet = SpreadsheetApp.create('아카데미 만족도 응답(실습)');\n  form.setDestination(FormApp.DestinationType.SPREADSHEET, sheet.getId());\n  Logger.log('설문 편집: ' + form.getEditUrl());\n  Logger.log('응답 시트: ' + sheet.getUrl());\n}"]], "tip": "· 전체를 복사해 붙여넣기\n· 함수 이름 makeSurvey 선택 후 실행", "links": [["Google 드라이브 열기", "https://drive.google.com"]]}, {"n": 105, "part": "PART 5 바이브 코딩", "title": "코드 붙여넣기", "desc": "기존 코드를 지우고 붙여 넣은 뒤 이름을 바꿉니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 106, "part": "PART 5 바이브 코딩", "title": "실행", "desc": "저장한 다음 실행합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 107, "part": "PART 5 바이브 코딩", "title": "승인 시작", "desc": "처음 실행할 때 ‘권한 검토’를 누릅니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 108, "part": "PART 5 바이브 코딩", "title": "경고 확인", "desc": "내가 만든 코드일 때만 진행합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 109, "part": "PART 5 바이브 코딩", "title": "권한 선택", "desc": "모두 선택 후 ‘계속’을 누릅니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 110, "part": "PART 5 바이브 코딩", "title": "실행 로그", "desc": "설문지 주소와 응답 시트 주소를 확인합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 111, "part": "PART 5 바이브 코딩", "title": "설문 확인", "desc": "1건을 직접 제출해 시트에 쌓이는지 봅니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 112, "part": "PART 5 바이브 코딩", "title": "Google Forms에서 직접 만들기", "desc": "코드 실행 없이 만드는 빠른 방법입니다.", "files": [], "prompts": [], "tip": "", "links": [["Google Forms 열기", "https://forms.google.com"]]}, {"n": 113, "part": "PART 5 바이브 코딩", "title": "설문 질문 3가지", "desc": "질문 문장만 아래 버튼으로 복사해 붙여 넣습니다.", "files": [], "prompts": [["질문 1", "이번 아카데미에 전반적으로 얼마나 만족하셨습니까?"], ["질문 2", "교육 내용이 창업 준비에 얼마나 도움이 되었습니까?"], ["질문 3", "다음 과정에서 개선하거나 추가했으면 하는 점을 적어 주세요."]], "tip": "· 질문 문장만 복사해 붙여넣기\n· 질문 유형을 먼저 확인\n· 이름·연락처는 묻지 않기", "links": []}, {"n": 114, "part": "PART 5 바이브 코딩", "title": "Google Forms 접속", "desc": "forms.google.com에서 ‘빈 양식’을 고릅니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 115, "part": "PART 5 바이브 코딩", "title": "질문 입력", "desc": "점수 문항은 ‘선형 배율’로 바꾸고 이메일 수집을 끕니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 116, "part": "PART 5 바이브 코딩", "title": "집계 자동화", "desc": "응답을 요약 시트에 정리하는 코드를 요청합니다.", "files": [], "prompts": [["응답 → 요약 시트", "설문 응답 시트에서 문항별 평균과 응답 수를 ‘요약’ 시트에 자동 정리하는 앱스 스크립트를 써 줘.\n다시 실행해도 중복되지 않게 해."]], "tip": "· 응답을 2~3건 직접 넣고 실행\n· 요약 값이 맞는지 손으로 확인", "links": [["ChatGPT 열기", "https://chatgpt.com"]]}, {"n": 117, "part": "PART 5 바이브 코딩", "title": "Claude 소개", "desc": "Claude가 잘하는 일과 아티팩트를 알아봅니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 118, "part": "PART 5 바이브 코딩", "title": "바이브 코딩 간단히", "desc": "말하기 → 확인하기 → 고치기를 반복합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 119, "part": "PART 5 바이브 코딩", "title": "업무용 웹앱 만들기", "desc": "claude.ai 새 대화에 붙여 넣고 오른쪽 창에서 확인합니다.", "files": [], "prompts": [["신청 안내 화면", "청년 로컬창업 아카데미 안내·신청 화면을 HTML 파일 하나로 만들어 줘.\n모집 개요, 6주 일정, 자주 묻는 질문, 신청 양식(이름·관심 분야)을 넣고 휴대폰에서도 보기 좋게 해.\n실습용이므로 입력값은 저장하거나 전송하지 말고 화면에 확인 메시지만 보여 줘."]], "tip": "· claude.ai 새 대화에 붙여넣기\n· 오른쪽 창에서 결과 확인", "links": [["Claude 열기", "https://claude.ai"]]}, {"n": 120, "part": "PART 5 바이브 코딩", "title": "웹앱 결과 화면", "desc": "AI가 넣은 예시 값이 계획서와 맞는지 확인합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 121, "part": "PART 5 바이브 코딩", "title": "말로 고치기", "desc": "한 번에 1~2가지만 요청합니다.", "files": [], "prompts": [["말로 고치기", "6주 일정을 표에서 단계별 카드로 바꾸고, 신청 버튼을 화면 위쪽에도 넣어 줘.\n다른 부분은 그대로 유지해."]], "tip": "· 한 번에 1~2가지만 요청\n· 오류 문구는 그대로 붙여 넣기", "links": []}, {"n": 122, "part": "PART 5 바이브 코딩", "title": "미리보기와 저장", "desc": "버튼을 눌러 본 뒤 HTML 파일로 내려받습니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 123, "part": "PART 5 바이브 코딩", "title": "HTML 파일로 저장", "desc": "저장한 HTML 파일은 ‘결과물 공유’ 탭에 올려 함께 볼 수 있습니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 124, "part": "PART 5 바이브 코딩", "title": "내 업무 적용 계획", "desc": "자동화할 작은 업무 하나를 적어 봅니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 125, "part": "PART 5 바이브 코딩", "title": "자동화 결과 점검", "desc": "문항, 개인정보, 시험 응답, 웹앱 동작을 확인합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 126, "part": "PART 6 제미나이 노트북", "title": "PART 6 시작", "desc": "올린 자료만 근거로 답하는 나만의 자료실을 만듭니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 127, "part": "PART 6 제미나이 노트북", "title": "제미나이 노트북이란", "desc": "자료 기반 답변, 근거 표시, 다시 가공이 특징입니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 128, "part": "PART 6 제미나이 노트북", "title": "들어가는 방법 두 가지", "desc": "구글 검색 또는 제미나이의 ‘노트북’ 메뉴로 들어갑니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 129, "part": "PART 6 제미나이 노트북", "title": "주요 기능", "desc": "채팅, 보고서, 마인드맵, 음성·영상 개요 등을 소개합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 130, "part": "PART 6 제미나이 노트북", "title": "새 노트북 만들기", "desc": "‘+ 새 노트북’을 누릅니다.", "files": [], "prompts": [], "tip": "", "links": [["제미나이 노트북 열기", "https://notebooklm.google.com"]]}, {"n": 131, "part": "PART 6 제미나이 노트북", "title": "화면 구성", "desc": "출처, 채팅, 스튜디오 세 부분으로 되어 있습니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 132, "part": "PART 6 제미나이 노트북", "title": "소스 추가", "desc": "파일, 메모, 웹 검색으로 자료를 넣습니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 133, "part": "PART 6 제미나이 노트북", "title": "실습 파일 올리기", "desc": "아래 문서 4개를 내려받아 한 번에 올립니다.", "files": ["실습자료_가상공고문_앵커사업단.docx", "실습자료_NotebookLM_1_추진계획서.docx", "실습자료_NotebookLM_2_결과보고서.docx", "실습자료_NotebookLM_3_회의록.docx"], "prompts": [], "tip": "", "links": []}, {"n": 134, "part": "PART 6 제미나이 노트북", "title": "질문 예시", "desc": "자료에 없으면 ‘자료 없음’이라고 말하게 하면 지어내기가 줄어듭니다.", "files": [], "prompts": [["자료에 묻기", "올린 자료만 근거로 답해 줘.\n① 이번 과정의 성과 3가지\n② 다음 기수에서 개선할 점과 담당·기한\n③ 계획서와 결과보고서가 서로 다른 부분\n자료에 없으면 ‘자료 없음’이라고 말해."]], "tip": "· 번호를 눌러 근거 확인\n· ‘자료 없음’을 허용하면 지어내기가 줄어듦", "links": []}, {"n": 135, "part": "PART 6 제미나이 노트북", "title": "자료에 질문하기", "desc": "답변의 번호를 눌러 원문 위치를 확인합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 136, "part": "PART 6 제미나이 노트북", "title": "마인드맵 만들기", "desc": "언어와 소스를 확인하고 생성합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 137, "part": "PART 6 제미나이 노트북", "title": "보고서 만들기", "desc": "형식과 템플릿을 고른 뒤 생성합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 138, "part": "PART 6 제미나이 노트북", "title": "보고서 결과 확인", "desc": "계획과 실적의 숫자 차이를 원문과 대조합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 139, "part": "PART 6 제미나이 노트북", "title": "웹에서 자료 검색", "desc": "찾은 자료는 출처를 열어 확인한 뒤 씁니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 140, "part": "PART 6 제미나이 노트북", "title": "라벨로 정리", "desc": "소스를 주제별로 묶어 관리합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 141, "part": "PART 6 제미나이 노트북", "title": "만화 만들기 설정", "desc": "계정에 따라 메뉴가 안 보일 수 있습니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 142, "part": "PART 6 제미나이 노트북", "title": "만화 생성 중", "desc": "생성하는 동안 다른 질문을 계속할 수 있습니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 143, "part": "PART 6 제미나이 노트북", "title": "만화 결과", "desc": "그림 속 글자와 사실관계를 원문과 대조합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 144, "part": "PART 6 제미나이 노트북", "title": "사용 순서 정리", "desc": "들어가기부터 점검까지 6단계를 복습합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 145, "part": "PART 6 제미나이 노트북", "title": "실습 6. 노트북 만들기", "desc": "문서 4개를 넣고 질문, 마인드맵, 보고서를 만듭니다.", "files": ["실습자료_가상공고문_앵커사업단.docx", "실습자료_NotebookLM_1_추진계획서.docx", "실습자료_NotebookLM_2_결과보고서.docx", "실습자료_NotebookLM_3_회의록.docx"], "prompts": [], "tip": "", "links": []}, {"n": 146, "part": "마무리 · AI 윤리", "title": "막혔을 때", "desc": "한도 초과, 생성 지연, 권한 경고 등의 대처법입니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 147, "part": "마무리 · AI 윤리", "title": "최종 스스로 점검", "desc": "오늘 만든 결과물과 보안을 마지막으로 확인합니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 148, "part": "마무리 · AI 윤리", "title": "AI 윤리", "desc": "결과의 책임은 사용자에게 있습니다. 정직, 존중, 권리 보호를 지킵니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 149, "part": "마무리 · AI 윤리", "title": "내보내기 전 윤리 점검", "desc": "하나라도 ‘아니오’라면 내보내지 않습니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 150, "part": "마무리 · AI 윤리", "title": "마무리", "desc": "한 번 만든 지침이 다음 업무의 시작점이 됩니다.", "files": [], "prompts": [], "tip": "", "links": []}, {"n": 151, "part": "마무리 · AI 윤리", "title": "감사 인사와 연락처", "desc": "교육 문의 연락처입니다.", "files": [], "prompts": [], "tip": "", "links": []}];
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const pad = n => String(n).padStart(3, "0");
+const src = n => `slides/${pad(n)}.jpg`;
+const store = { get: k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+
+function openDialog(node) { $("dlgBody").replaceChildren(node); $("dlg").showModal(); }
+$("close").onclick = () => $("dlg").close();
+$("dlg").addEventListener("close", () => $("dlgBody").replaceChildren());
+
+async function copy(text, btn) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; }
+  catch {
+    const t = el("textarea", { value: text }); document.body.append(t); t.select();
+    ok = document.execCommand("copy"); t.remove();
+  }
+  btn.textContent = ok ? "✅ 복사됐어요!" : "복사가 안 되면 글을 길게 눌러 복사하세요";
+  setTimeout(() => btn.textContent = "📋 복사하기", 1800);
+}
+
+// ① 강의
+let part = "", group;
+for (const s of DATA) {
+  if (s.part !== part) {
+    part = s.part;
+    const id = "p" + s.n;
+    $("cards").append(el("h2", { id, textContent: part }));
+    $("jump").append(el("a", { href: "#s" + s.n, textContent: part }));
+    group = el("details", {}, el("summary", { textContent: part }));
+    $("toc").append(group);
+  }
+  group.append(el("a", { href: "#s" + s.n, textContent: `${s.n}. ${s.title}` }));
+  const img = el("img", { src: src(s.n), loading: "lazy", width: 1600, height: 900, alt: `슬라이드 ${s.n}: ${s.title}` });
+  img.onclick = () => openDialog(el("img", { src: src(s.n), alt: s.title }));
+  const a = el("article", { id: "s" + s.n }, img,
+    el("h3", {}, el("small", { textContent: s.n }), s.title),
+    el("p", { textContent: s.desc }));
+  if (s.links.length) a.append(el("div", { className: "links" }, ...s.links.map(([t, href]) =>
+    el("a", { className: "btn", href, target: "_blank", rel: "noopener", textContent: "🔗 " + t }))));
+  if (s.files.length) a.append(el("div", { className: "files" }, ...s.files.map(f => {
+    const link = el("a", { className: "btn", href: "files/" + encodeURIComponent(f), textContent: "⬇️ " + f });
+    link.setAttribute("download", f); return link;
+  })));
+  for (const [label, body] of s.prompts) {
+    const btn = el("button", { className: "primary", textContent: "📋 복사하기" });
+    btn.onclick = () => copy(body, btn);
+    a.append(el("div", { className: "prompt" }, el("div", { className: "head", textContent: label }), el("pre", { textContent: body }), btn));
+  }
+  if (s.tip) a.append(el("div", { className: "tip", textContent: s.tip }));
+  $("cards").append(a);
+}
+const spy = new IntersectionObserver(entries => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    $("toc").querySelector("a.on")?.classList.remove("on");
+    const link = $("toc").querySelector(`a[href="#${e.target.id}"]`);
+    link.classList.add("on"); link.parentElement.open = true;
+    const t = $("toc"); t.scrollTop += link.getBoundingClientRect().top - t.getBoundingClientRect().top - t.clientHeight / 2;
+  }
+}, { rootMargin: "-30% 0px -65% 0px" });
+document.querySelectorAll("article").forEach(a => spy.observe(a));
+
+// ② 슬라이드
+let cur = 1;
+function show(n) {
+  cur = Math.min(DATA.length, Math.max(1, n || 1));
+  $("big").src = src(cur); $("big").alt = DATA[cur - 1].title; $("num").value = cur;
+  if (cur < DATA.length) new Image().src = src(cur + 1);
+}
+$("total").textContent = DATA.length;
+$("prev").onclick = () => show(cur - 1);
+$("next").onclick = () => show(cur + 1);
+$("stage").onclick = () => show(cur + 1);
+$("num").onchange = () => show(+$("num").value);
+$("full").onclick = () => document.fullscreenElement ? document.exitFullscreen() : $("viewer").requestFullscreen?.();
+$("toNote").onclick = async () => {
+  if (document.fullscreenElement) await document.exitFullscreen();
+  tab("lecture"); $("s" + cur).scrollIntoView();
+};
+document.addEventListener("keydown", e => {
+  if ($("slides").hidden || e.target.tagName === "INPUT") return;
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+  if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+});
+
+// ③ 결과물 공유
+let code = store.get("classCode"), admin = "", inside = false, shown = "";
+const say = t => $("msg").textContent = t;
+async function api(body) {
+  const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code, admin, ...body }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "서버에 연결하지 못했습니다.");
+  return j;
+}
+async function enter(quiet) {
+  try {
+    await api({ action: "verify" });
+    inside = true; store.set("classCode", code);
+    $("gate").hidden = true; $("room").hidden = false;
+    await load(true);
+  } catch (e) { if (!quiet) $("gateMsg").textContent = e.message; }
+}
+$("enter").onclick = () => { code = $("code").value.trim(); enter(false); };
+$("code").onkeydown = e => { if (e.key === "Enter") $("enter").click(); };
+
+async function preview(it) {
+  try {
+    const text = await (await fetch(it.url)).text();
+    const frame = el("iframe", { title: it.filename });
+    frame.setAttribute("sandbox", "allow-scripts allow-forms"); // 올린 HTML은 격리해서 실행
+    frame.srcdoc = text;
+    openDialog(frame);
+  } catch { say("미리보기를 열지 못했습니다."); }
+}
+function card(it) {
+  const ext = (it.filename || "").split(".").pop().toLowerCase();
+  const c = el("div", { className: "item" });
+  if (it.url && ["png", "jpg", "jpeg", "gif", "webp"].includes(ext)) {
+    const img = el("img", { src: it.url, alt: it.title || it.filename });
+    img.onclick = () => openDialog(el("img", { src: it.url, alt: it.filename }));
+    c.append(img);
+  }
+  c.append(el("b", { textContent: it.title || it.filename || "링크" }),
+    el("div", { className: "meta", textContent: `${it.name} · ${new Date(it.created_at).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}${it.filename ? " · " + it.filename : ""}` }));
+  const acts = el("div", { className: "acts" });
+  const open = (textContent, href) => el("a", { className: "btn", textContent, href, target: "_blank", rel: "noopener noreferrer" });
+  if (it.link && /^https?:\/\//i.test(it.link)) acts.append(open("🔗 열기", it.link));
+  if (it.url && ["html", "htm"].includes(ext)) { const b = el("button", { textContent: "▶ 화면 보기" }); b.onclick = () => preview(it); acts.append(b); }
+  if (it.url && ["pdf", "txt", "mp4"].includes(ext)) acts.append(open("보기", it.url));
+  if (it.download) acts.append(el("a", { className: "btn", textContent: "⬇️ 받기", href: it.download }));
+  if (admin) {
+    const del = el("button", { textContent: "삭제" });
+    del.onclick = async () => {
+      if (del.textContent === "삭제") { del.textContent = "한 번 더 누르면 삭제"; setTimeout(() => del.textContent = "삭제", 3000); return; }
+      try { await api({ action: "delete", id: it.id }); await load(true); } catch (e) { say(e.message); }
+    };
+    acts.append(del);
+  }
+  c.append(acts);
+  return c;
+}
+async function load(force) {
+  if (!inside) return;
+  try {
+    const { items } = await api({ action: "list" });
+    const key = items.map(i => i.id).join();
+    if (!force && key === shown) return;
+    shown = key;
+    $("gallery").replaceChildren(...(items.length ? items.map(card) : [el("p", { textContent: "아직 올라온 결과물이 없습니다." })]));
+  } catch (e) { say(e.message); }
+}
+$("file").onchange = () => { if ($("file").files[0]) $("link").value = ""; };
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const file = $("file").files[0], link = $("link").value.trim();
+  const name = $("name").value.trim(), title = $("title").value.trim();
+  if (!file && !link) return say("파일을 고르거나 링크를 적어 주세요.");
+  if (file && file.size > 20 * 1024 * 1024) return say("파일은 20MB까지 올릴 수 있습니다.");
+  $("send").disabled = true; say("올리는 중입니다…");
+  try {
+    if (file) {
+      const { uploadUrl } = await api({ action: "create_upload", name, title, filename: file.name, size: file.size });
+      const r = await fetch(uploadUrl, { method: "PUT", headers: { "content-type": file.type || "application/octet-stream" }, body: file });
+      if (!r.ok) throw new Error("파일 전송에 실패했습니다. 다시 시도해 주세요.");
+    } else await api({ action: "add_link", name, title, link });
+    store.set("name", name);
+    $("file").value = ""; $("link").value = ""; $("title").value = "";
+    say("✅ 올렸습니다."); await load(true);
+  } catch (err) { say(err.message); }
+  $("send").disabled = false;
+};
+$("refresh").onclick = () => load(true);
+$("adminBtn").onclick = () => $("adminBox").hidden = !$("adminBox").hidden;
+$("adminOk").onclick = async () => {
+  admin = $("admin").value.trim();
+  try {
+    const { admin: ok } = await api({ action: "verify" });
+    if (!ok) { admin = ""; return say("강사 코드가 맞지 않습니다."); }
+    $("adminBox").hidden = true; say("강사 모드입니다. 삭제 버튼이 보입니다."); load(true);
+  } catch { admin = ""; say("강사 코드가 맞지 않습니다."); }
+};
+$("name").value = store.get("name"); $("code").value = code;
+setInterval(() => { if (!$("share").hidden && !document.hidden) load(false); }, 10000);
+
+// 탭
+function tab(name) {
+  document.querySelectorAll("main,section").forEach(s => s.hidden = s.id !== name);
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  store.set("tab", name);
+  if (name === "share" && !inside && code) enter(true);
+  if (name === "share") load(false);
+}
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => { tab(b.dataset.tab); scrollTo(0, 0); });
+show(1);
+tab(["lecture", "slides", "share"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "lecture");
+</script>
+</body>
+</html>
