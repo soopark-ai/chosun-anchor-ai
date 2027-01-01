@@ -59,6 +59,7 @@ article p{margin:4px 0 8px;color:var(--sub)}
 .item img{width:100%;height:170px;object-fit:contain;background:#eef0f4;border-radius:8px;cursor:zoom-in}
 .item .meta{font-size:14px;color:var(--sub)}
 .item .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.box textarea{width:100%;font:14px/1.5 Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:10px;resize:vertical}
 #msg{min-height:1.6em;font-weight:700;color:var(--accent)}
 dialog{border:0;border-radius:12px;padding:8px;width:min(1200px,96vw);height:92vh}
 dialog::backdrop{background:#000b}
@@ -125,6 +126,8 @@ dialog iframe{width:100%;height:100%;border:1px solid var(--line)}
         <input id="file" type="file">
         <label for="link">또는 링크 주소 (설문지, 아티팩트 등)</label>
         <input id="link" type="url" placeholder="https://">
+        <label for="src">또는 HTML 코드 붙여넣기 (파일로 저장하지 않아도 됩니다)</label>
+        <textarea id="src" rows="5" placeholder="&lt;!DOCTYPE html&gt; 부터 &lt;/html&gt; 까지 붙여 넣으세요" spellcheck="false"></textarea>
         <p class="tip">이 수업에 들어온 모두가 볼 수 있습니다. 실명 명단, 연락처, 내부 자료는 올리지 마세요.</p>
         <button class="primary" type="submit" id="send">파일 올리기</button>
       </form>
@@ -305,9 +308,15 @@ async function load(force) {
 $("file").onchange = () => { if ($("file").files[0]) $("link").value = ""; };
 $("form").onsubmit = async e => {
   e.preventDefault();
-  const file = $("file").files[0], link = $("link").value.trim();
+  let file = $("file").files[0];
+  const link = $("link").value.trim(), code_ = $("src").value.trim().replace(/^```[a-z]*\s*/i, "").replace(/\s*```$/, "");
   const name = $("name").value.trim(), title = $("title").value.trim();
-  if (!file && !link) return say("파일을 고르거나 링크를 적어 주세요.");
+  if (!file && code_) {
+    if (!/<\/html>\s*$/i.test(code_)) return say("코드가 끝까지 복사되지 않았습니다. </html> 까지 붙여 넣어 주세요.");
+    const base = (title || "내앱").replace(/[\\/:*?"<>|.]/g, " ").trim() || "내앱";
+    file = new File([code_], base + ".html", { type: "text/html" });
+  }
+  if (!file && !link) return say("파일을 고르거나, 링크나 코드를 붙여 넣어 주세요.");
   if (file && file.size > 20 * 1024 * 1024) return say("파일은 20MB까지 올릴 수 있습니다.");
   $("send").disabled = true; say("올리는 중입니다…");
   try {
@@ -317,7 +326,7 @@ $("form").onsubmit = async e => {
       if (!r.ok) throw new Error("파일 전송에 실패했습니다. 다시 시도해 주세요.");
     } else await api({ action: "add_link", name, title, link });
     store.set("name", name);
-    $("file").value = ""; $("link").value = ""; $("title").value = "";
+    $("file").value = ""; $("link").value = ""; $("src").value = ""; $("title").value = "";
     say("✅ 올렸습니다."); await load(true);
   } catch (err) { say(err.message); }
   $("send").disabled = false;
